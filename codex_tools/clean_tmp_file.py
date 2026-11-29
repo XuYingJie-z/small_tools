@@ -103,6 +103,7 @@ def clean(project, delete):
         print(
             f"会话目录 {len(candidates)} 个，保留 {len(candidates) - len(missing)} 个，"
             f"{'已删除' if delete else '待删除'} {len(missing)} 个。"
+            f"{' 加上 --delete 执行删除。' if not delete else ''}"
         )
     finally:
         os.close(tmp_fd)
