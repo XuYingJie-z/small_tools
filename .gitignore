@@ -12,3 +12,21 @@ __pycache__/
 
 # 允许 .gitignore 文件
 !.gitignore
+
+# 忽略各种表格和数据文件
+*.token
+.secrets/
+.cache/
+reports/
+backups/
+*.json
+*.jsonl
+*.csv
+*.log
+.venv/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/

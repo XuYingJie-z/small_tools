@@ -7,7 +7,7 @@
 10. wechat_notify: 服务器向 wechat 发通知，这里还加入了 codex hook 调用 发通知的代码在 codex 对话完成时发通知。 用 uv 的 pdf_process 环境
 11. process_pdf : 处理 pdf 的代码都在这里。用 uv 的 pdf_process 环境
 11. codex_tools : codex 使用中会用到的小工具
-
+1. notion_paper_database_sync: notion 文献和 lab 数据库进行同步，看里面的 README 使用
 
 ### 一些小工具
 1. covert.py : 这个是一个复制pdf文字内容后消除换行符的小工具，消除后可以直接去谷歌翻译。直接点开就可以用了，自带GUI。
