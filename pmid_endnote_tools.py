@@ -5,13 +5,14 @@
 Examples
 --------
   ## 包含两步，
-  # 第一步先提取出 Pubmed id，然后用这个 id list 去 pubmed 下载引用文件，导入到 endnote
+  # 第一步先提取出 Pubmed id，然后用 pubmed_query.txt 去 pubmed 下载引用文件，导入到 endnote
   python pmid_endnote_tools.py extract input.docx -o pubmed_query.txt --list-output pubmed_query_list.txt
-  
+
   # 从 end note 中导出 pubmed id 和 endnote 引文格式的对照表 endnote_mapping.tsv，替换为 endnote 引文格式
   # endnote_mapping.csv 就是一列 PMID，一列是 {Schwartz, 1990 #11} 这样的 tsv 文件 (尽量不要用 csv 逗号分隔)。需要在 endnote output style 中新建一个格式，然后全选文献库里的文献，用这个格式导出对照表。
+
   # 这个仓库里有个 pubmed_endnote_map.ens ，这个就是建立好的 output style, 下载下来拖进 endnote ，然后 save 成新的 output style 即可
-  python pmid_endnote_tools.py replace input.docx  endnote_mapping.csv -o  input_ref.docx 
+  python pmid_endnote_tools.py replace input.docx  endnote_mapping.csv -o  input_ref.docx
 
 Notes
 -----
@@ -122,9 +123,7 @@ class WordPmidDocument:
         # ==============================================================
         if self.is_docx:
             with zipfile.ZipFile(self.path, "r") as zin:
-                self._docx_items = [
-                    (info, zin.read(info.filename)) for info in zin.infolist()
-                ]
+                self._docx_items = [(info, zin.read(info.filename)) for info in zin.infolist()]
             return
 
         # ==============================================================
@@ -205,9 +204,7 @@ class WordPmidDocument:
         # ==============================================================
         for match in BRACKET_RE.finditer(self.read_text()):
             pmids.extend(
-                self.extract_pmids_from_bracket_text(
-                    match.group(1), self.min_unlabeled_digits
-                )
+                self.extract_pmids_from_bracket_text(match.group(1), self.min_unlabeled_digits)
             )
         return list(dict.fromkeys(pmids))
 
@@ -252,9 +249,7 @@ class WordPmidDocument:
         return report
 
     @staticmethod
-    def extract_pmids_from_bracket_text(
-        text: str, min_unlabeled_digits: int = 7
-    ) -> list[str]:
+    def extract_pmids_from_bracket_text(text: str, min_unlabeled_digits: int = 7) -> list[str]:
         """
         从单个括号引文组内部提取 PMID。
 
@@ -340,7 +335,7 @@ class WordPmidDocument:
             return xml_bytes.decode("utf-8", errors="ignore")
 
         pieces: list[str] = []
-        
+
         # ==============================================================
         # Word 的可见文本通常位于 w:t，删除文本和域代码文本也可能含 PMID
         # ==============================================================
@@ -432,9 +427,7 @@ class WordPmidDocument:
         # ==============================================================
         replacements: list[tuple[int, int, str]] = []
         for match in BRACKET_RE.finditer(paragraph_text):
-            pmids = self.extract_pmids_from_bracket_text(
-                match.group(1), self.min_unlabeled_digits
-            )
+            pmids = self.extract_pmids_from_bracket_text(match.group(1), self.min_unlabeled_digits)
             if not pmids:
                 continue
 
@@ -500,9 +493,7 @@ class WordPmidDocument:
             end_original = end_node.text or ""
 
             updates = [(start_node, start_original[:start_offset] + new_text)]
-            updates.extend(
-                (spans[index][2], "") for index in range(start_index + 1, end_index)
-            )
+            updates.extend((spans[index][2], "") for index in range(start_index + 1, end_index))
             updates.append((end_node, end_original[end_offset:]))
             for node, value in updates:
                 node.text = value
@@ -549,18 +540,12 @@ def load_mapping(path: Path) -> dict[str, str]:
     # ==============================================================
     table["pmid"] = table["pmid"].str.strip()
     table["citation"] = (
-        table["citation"]
-        .str.strip()
-        .str.replace(r"^\{|\}$", "", regex=True)
-        .str.strip()
+        table["citation"].str.strip().str.replace(r"^\{|\}$", "", regex=True).str.strip()
     )
     # ==============================================================
     # 只保留 PMID 合法且引文非空的行
     # ==============================================================
-    table = table[
-        table["pmid"].str.fullmatch(r"\d{1,9}", na=False)
-        & table["citation"].ne("")
-    ]
+    table = table[table["pmid"].str.fullmatch(r"\d{1,9}", na=False) & table["citation"].ne("")]
     if table.empty:
         raise ValueError(f"Mapping file contains no usable PMID/citation rows: {path}")
 
@@ -590,7 +575,7 @@ def command_extract(args: argparse.Namespace) -> int:
 
     document = WordPmidDocument(input_path, args.min_digits)
     pmids = document.extract_pmids()
-    
+
     ## PubMed 批量检索格式：多个 PMID 使用 OR 连接，并附加 [PMID] 字段限定
     query = " OR ".join(f"{pmid}[PMID]" for pmid in pmids)
 
@@ -676,7 +661,9 @@ def build_parser() -> argparse.ArgumentParser:
     ## 调用函数直接绑定到子命令
     extract.set_defaults(func=command_extract)
 
-    replace = subparsers.add_parser("replace", help="replace PMID placeholders with EndNote citations")
+    replace = subparsers.add_parser(
+        "replace", help="replace PMID placeholders with EndNote citations"
+    )
     replace.add_argument("input", help="input .xml or .docx file")
     replace.add_argument("mapping", help="CSV/TSV PMID mapping exported from EndNote")
     replace.add_argument("-o", "--output", help="output .xml or .docx file")
