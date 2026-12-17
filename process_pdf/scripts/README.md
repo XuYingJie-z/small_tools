@@ -38,3 +38,10 @@
 
 - 方法：使用标准库 `zipfile` 读取文档，使用 `Pillow` 压缩图片。
 - 当前输入：`input.docx`。
+
+## func5 放大 PDF 页面用于 A4 打印
+
+[func5_prepare_print_pdf.py](func5_prepare_print_pdf.py) 提取指定页码范围，按 `scale` 等比例缩放后居中放到 A4 纸上，在原文件旁另存为 `*_print.pdf`。
+
+- 使用 `PyMuPDF` 保留原始文字和矢量图。可通过 `offset_x` 和 `offset_y` 调整位置（单位为毫米），超出纸张的部分会被裁掉。
+- 当前输入为 `utils/science.adh7688.pdf` 的第 1 页，放大至 110%。打印时选择“实际大小（100%）”。
